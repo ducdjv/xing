@@ -1,0 +1,8 @@
+{
+  "versionCode": 1,
+  "versionName": "1.8.0",
+  "apkUrl": "https://cdn.jsdelivr.net/gh/ducdjv/xing@main/xing-v1.8.0.apk",
+  "apkSize": 384559,
+  "sha256": "8a0c0fcbfd7a782915c1b2ac64865ec155f33b2216834adce4442b73ecce0438",
+  "notes": "首次建立 GitHub 更新源，作为后续版本检测的基准。"
+}

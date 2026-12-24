@@ -66,7 +66,8 @@ safe-buffer/index.js:
       { urls: 'stun:stun.qq.com:3478' },
       { urls: 'stun:stun.miwifi.com:3478' },
       { urls: 'stun:stun.cloudflare.com:3478' }
-    ]
+    ],
+    iceCandidatePoolSize: 2
   };
 
   var me = { id: 'p-' + Math.random().toString(36).slice(2, 10), x: 0.5, y: 0.5 };
@@ -201,6 +202,7 @@ safe-buffer/index.js:
     if (!client || !connected || !currentRoom) return;
     client.subscribe(PREFIX + currentRoom, { qos: 0 }, function (err) {
       if (err) setStatus('订阅失败', 'err');
+      else publishHello();
     });
   }
 
@@ -224,7 +226,6 @@ safe-buffer/index.js:
       connected = true;
       if (currentRoom) {
         subscribeCurrent();
-        publishHello();
         setStatus('已连接 · 房间 ' + currentRoom, 'ok');
       } else {
         setStatus('已连接 · 点加入房间', 'ok');
@@ -443,7 +444,7 @@ safe-buffer/index.js:
     Object.keys(peers).forEach(function (id) {
       var rec = peers[id];
       if (!rec || rec.open || !rec.initiator) return;
-      if (now - rec.createdAt <= 12000) return;
+      if (now - rec.createdAt <= 4000) return;
       var pc = rec.pc;
       if (!pc.remoteDescription || pc.connectionState === 'failed' || pc.connectionState === 'disconnected' || pc.connectionState === 'closed') {
         closePeer(id);
@@ -461,7 +462,6 @@ safe-buffer/index.js:
     if (!client) connect();
     else if (connected) subscribeCurrent();
     setStatus(connected ? '已连接 · 房间 ' + room : '连接中…', connected ? 'ok' : '');
-    publishHello();
     sendState();
     updateStatus();
   }
@@ -517,7 +517,7 @@ safe-buffer/index.js:
     retryPeers();
     updateStatus();
     draw();
-  }, 2000);
+  }, 1000);
   setInterval(function () {
     if (!client || !connected || !currentRoom) return;
     sendState();

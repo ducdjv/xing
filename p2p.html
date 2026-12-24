@@ -22,6 +22,7 @@
 <div id="hud">
   <input id="room" inputmode="numeric" maxlength="8" placeholder="房间号">
   <button id="join">加入房间</button>
+  <button id="copyBtn">复制邀请链接</button>
   <span id="status">未加入</span>
 </div>
 <canvas id="cv"></canvas>
@@ -55,6 +56,7 @@ safe-buffer/index.js:
   var ctx = cv.getContext('2d');
   var roomInput = document.getElementById('room');
   var joinBtn = document.getElementById('join');
+  var copyBtn = document.getElementById('copyBtn');
   var statusEl = document.getElementById('status');
   var countEl = document.getElementById('count');
   var W = 0, H = 0;
@@ -247,6 +249,9 @@ safe-buffer/index.js:
       if (data.type === 'hello') {
         ensureOther(data.from, data.x, data.y);
         maybeConnect(data.from);
+        if (!data.reply && me.id > data.from && !(peers[data.from] && peers[data.from].open)) {
+          pub({ type: 'hello', from: me.id, x: me.x, y: me.y, to: data.from, reply: true });
+        }
       } else if (data.type === 'state') {
         if (peers[data.from] && peers[data.from].open) return;
         ensureOther(data.from, data.x, data.y);
@@ -459,6 +464,7 @@ safe-buffer/index.js:
     if (room !== currentRoom) resetPeers();
     currentRoom = room;
     try { localStorage.setItem('ly_test_room', room); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + '?room=' + encodeURIComponent(room) + location.hash); } catch (e) {}
     if (!client) connect();
     else if (connected) subscribeCurrent();
     setStatus(connected ? '已连接 · 房间 ' + room : '连接中…', connected ? 'ok' : '');
@@ -506,10 +512,23 @@ safe-buffer/index.js:
   cv.addEventListener('pointercancel', function () { dragging = false; });
   window.addEventListener('resize', resize);
   joinBtn.addEventListener('click', joinRoom);
+  copyBtn.addEventListener('click', function () {
+    var url = location.origin + location.pathname + '?room=' + encodeURIComponent((roomInput.value || '').trim());
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        setStatus('邀请链接已复制', 'ok');
+      }, function () {
+        setStatus('复制失败，请手动复制地址栏', 'err');
+      });
+    } else {
+      setStatus('请手动复制地址栏', 'err');
+    }
+  });
   roomInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') joinRoom(); });
 
   initRoom();
   resize();
+  joinRoom();
   setInterval(function () {
     if (!client || !connected || !currentRoom) return;
     publishHello();
